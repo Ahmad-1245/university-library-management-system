@@ -1,0 +1,54 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam activity {
+  BackgroundColor #EAF1FB
+  BorderColor #2E5597
+}
+title Activity diagram: returning a book and handling an overdue item (FR-07, FR-11, FR-12)
+
+|System|
+start
+:Loan is issued with a due date;
+:Send reminder 2 days before the due date;
+if (Returned by the due date?) then (no)
+  :Mark the loan as overdue;
+  :Add the loan to the overdue list;
+  :Send overdue notice by email\nand show it in the account;
+else (yes)
+endif
+|Librarian|
+:Member brings the book to the desk;
+:Enter the copy ID;
+|System|
+:Find the active loan for the copy;
+if (Active loan found?) then (no)
+  :Show error "No active loan";
+  stop
+else (yes)
+endif
+:Record the return date;
+if (Returned after the due date?) then (yes)
+  :Calculate fine\n(days overdue x fine rate);
+  :Show the fine to the librarian;
+  |Librarian|
+  :Tell the member about the fine;
+  |System|
+else (no)
+endif
+:Mark the copy as available;
+:Remove the loan from the overdue list;
+if (Member waiting in the reservation queue?) then (yes)
+  :Notify the first member by email;
+  :Hold the copy for 3 days;
+  if (Collected within 3 days?) then (yes)
+    :Issue the copy to that member;
+  else (no)
+    :Offer the copy to the next member;
+  endif
+else (no)
+  :Copy goes back on the shelf;
+endif
+stop
+@enduml

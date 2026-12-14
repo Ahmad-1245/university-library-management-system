@@ -1,0 +1,63 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam usecase {
+  BackgroundColor #EAF1FB
+  BorderColor #2E5597
+}
+left to right direction
+title Use-case diagram: University Library Management System
+
+actor "Library User" as User
+actor Member
+actor Student
+actor "Faculty Member" as Faculty
+actor Librarian
+actor Administrator
+actor "Email Service" as Email
+
+Member --|> User
+Librarian --|> User
+Administrator --|> User
+Student --|> Member
+Faculty --|> Member
+
+rectangle "University Library Management System" {
+  usecase "Log in (FR-01)" as UC1
+  usecase "Search books (FR-02)" as UC2
+  usecase "View book availability (FR-03)" as UC3
+  usecase "Reserve a book (FR-04)" as UC4
+  usecase "View my loans and\nreservations (FR-05)" as UC5
+  usecase "Issue a book (FR-06)" as UC6
+  usecase "Record a returned book (FR-07)" as UC7
+  usecase "Calculate fine (FR-12)" as UC8
+  usecase "Notify next member\nin queue (FR-07)" as UC9
+  usecase "Manage catalogue (FR-08)" as UC10
+  usecase "View overdue loans (FR-11)" as UC11
+  usecase "Send reminders and\noverdue notices (FR-11)" as UC12
+  usecase "Manage accounts (FR-09)" as UC13
+  usecase "Set borrowing rules (FR-10)" as UC14
+  usecase "Generate reports (FR-13)" as UC15
+}
+
+User -- UC1
+User -- UC2
+User -- UC3
+Member -- UC4
+Member -- UC5
+Librarian -- UC6
+Librarian -- UC7
+Librarian -- UC10
+Librarian -- UC11
+Administrator -- UC13
+Administrator -- UC14
+Administrator -- UC15
+
+UC4 ..> UC3 : <<include>>
+UC7 ..> UC8 : <<include>>
+UC9 ..> UC7 : <<extend>>
+
+UC9 -- Email
+UC12 -- Email
+@enduml

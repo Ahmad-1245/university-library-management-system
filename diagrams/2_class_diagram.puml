@@ -1,0 +1,108 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #EAF1FB
+  BorderColor #2E5597
+}
+hide empty members
+title Class diagram: University Library Management System
+
+abstract class User {
+  - userId : String
+  - name : String
+  - email : String
+  - passwordHash : String
+  - isActive : Boolean
+  + login() : Boolean
+}
+class Member {
+  - memberType : MemberType
+  + searchBooks(query : String) : List<Book>
+  + reserveBook(book : Book) : Reservation
+  + viewLoans() : List<Loan>
+}
+class Librarian {
+  + issueBook(member : Member, copy : BookCopy) : Loan
+  + recordReturn(copy : BookCopy) : Loan
+  + addBook(book : Book)
+  + updateBook(book : Book)
+  + removeCopy(copy : BookCopy)
+  + viewOverdueLoans() : List<Loan>
+}
+class Administrator {
+  + createAccount(user : User)
+  + deactivateAccount(user : User)
+  + setLoanRule(rule : LoanRule)
+  + generateReport(from : Date, to : Date)
+}
+class Book {
+  - isbn : String
+  - title : String
+  - author : String
+  - subject : String
+  + availableCopies() : int
+}
+class BookCopy {
+  - copyId : String
+  - status : CopyStatus
+  + markIssued()
+  + markAvailable()
+}
+class Loan {
+  - loanId : String
+  - issueDate : Date
+  - dueDate : Date
+  - returnDate : Date
+  - fineAmount : Decimal
+  + isOverdue() : Boolean
+  + calculateFine() : Decimal
+}
+class Reservation {
+  - reservationId : String
+  - reservationDate : Date
+  - status : String
+  - holdUntil : Date
+  + queuePosition() : int
+}
+class LoanRule {
+  - loanPeriodDays : int
+  - borrowingLimit : int
+  - fineRatePerDay : Decimal
+}
+class Notification {
+  - notificationId : String
+  - type : String
+  - message : String
+  - sentDate : Date
+  - channel : String
+}
+enum MemberType {
+  STUDENT
+  FACULTY
+}
+enum CopyStatus {
+  AVAILABLE
+  ISSUED
+  RESERVED
+}
+
+User <|-- Member
+User <|-- Librarian
+User <|-- Administrator
+
+Book "1" *-- "1..*" BookCopy : has
+Member "1" -- "0..*" Loan : borrows
+BookCopy "1" -- "0..*" Loan : is lent in
+Librarian "1" -- "0..*" Loan : issues
+Member "1" -- "0..*" Reservation : places
+Book "1" -- "0..*" Reservation : is reserved in
+Member "1" -- "0..*" Notification : receives
+Administrator "1" -- "0..*" LoanRule : sets
+LoanRule "1" -- "1" MemberType : applies to
+Member ..> MemberType
+BookCopy ..> CopyStatus
+Loan ..> LoanRule : uses
+@enduml

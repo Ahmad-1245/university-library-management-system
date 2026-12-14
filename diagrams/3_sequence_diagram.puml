@@ -1,0 +1,42 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam sequenceMessageAlign center
+title Sequence diagram: borrowing a book (FR-06, US-05)
+
+actor Librarian
+boundary "Issue Screen" as UI
+control "Loan Controller" as LC
+entity Member
+entity LoanRule
+entity BookCopy
+entity Loan
+
+Librarian -> UI : enter member ID and copy ID
+UI -> LC : issueBook(memberId, copyId)
+LC -> Member : getMember(memberId)
+Member --> LC : member (type, active)
+LC -> LoanRule : getRule(memberType)
+LoanRule --> LC : loanPeriodDays, borrowingLimit
+LC -> Member : countActiveLoans()
+Member --> LC : count
+
+alt count >= borrowingLimit
+  LC --> UI : refused (borrowing limit reached)
+  UI --> Librarian : show message
+else limit not reached
+  LC -> BookCopy : getStatus(copyId)
+  BookCopy --> LC : status
+  alt status is not AVAILABLE
+    LC --> UI : refused (copy not available)
+    UI --> Librarian : show message
+  else copy is available
+    LC -> Loan : create(member, copy, dueDate = today + loanPeriodDays)
+    Loan --> LC : loan
+    LC -> BookCopy : markIssued()
+    LC --> UI : loan recorded (due date)
+    UI --> Librarian : show confirmation with due date
+  end
+end
+@enduml
